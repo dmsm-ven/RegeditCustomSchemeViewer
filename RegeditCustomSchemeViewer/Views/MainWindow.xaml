@@ -175,7 +175,7 @@
                                     <!-- Access timestamp spans the full card width -->
                                     <TextBlock Grid.Row="2"
                                                Margin="0,8,0,0"
-                                               Text="{Binding AccessText}"
+                                               Text="{Binding ModifiedText}"
                                                Foreground="#D0D7DE"
                                                FontSize="9"
                                                TextTrimming="CharacterEllipsis"

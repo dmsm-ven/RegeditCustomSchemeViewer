@@ -14,6 +14,7 @@ public partial class SchemeItemViewModel : ObservableObject
         ExecutablePath = scheme.ExecutablePath;
         IsManual = scheme.IsManual;
         Icon = icon;
+        LastModifiedUtc = scheme.LastModifiedUtc;
     }
 
     public string Scheme { get; }
@@ -24,5 +25,5 @@ public partial class SchemeItemViewModel : ObservableObject
     public ImageSource? Icon { get; }
 
     [ObservableProperty]
-    private bool isSelected;
+    private DateTime? lastModifiedUtc;
 }

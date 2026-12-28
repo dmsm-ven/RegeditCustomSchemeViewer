@@ -174,17 +174,32 @@ public partial class MainViewModel(
     partial void OnSortModeChanged(string value)
     {
         SortedSchemes.SortDescriptions.Clear();
-        if (value == "Modified")
+        SortedSchemes.Filter = value == "Missing"
+            ? item => item is SchemeItemViewModel scheme && scheme.IsMissing
+            : null;
+
+        switch (value)
         {
-            SortedSchemes.SortDescriptions.Add(
-                new SortDescription(nameof(SchemeItemViewModel.LastModifiedUtc), ListSortDirection.Descending));
-            SortedSchemes.SortDescriptions.Add(
-                new SortDescription(nameof(SchemeItemViewModel.Scheme), ListSortDirection.Ascending));
-        }
-        else
-        {
-            SortedSchemes.SortDescriptions.Add(
-                new SortDescription(nameof(SchemeItemViewModel.Scheme), ListSortDirection.Ascending));
+            case "Z-A":
+                SortedSchemes.SortDescriptions.Add(
+                    new SortDescription(nameof(SchemeItemViewModel.Scheme), ListSortDirection.Descending));
+                break;
+            case "ModifiedNewest":
+                SortedSchemes.SortDescriptions.Add(
+                    new SortDescription(nameof(SchemeItemViewModel.LastModifiedUtc), ListSortDirection.Descending));
+                SortedSchemes.SortDescriptions.Add(
+                    new SortDescription(nameof(SchemeItemViewModel.Scheme), ListSortDirection.Ascending));
+                break;
+            case "ModifiedOldest":
+                SortedSchemes.SortDescriptions.Add(
+                    new SortDescription(nameof(SchemeItemViewModel.LastModifiedUtc), ListSortDirection.Ascending));
+                SortedSchemes.SortDescriptions.Add(
+                    new SortDescription(nameof(SchemeItemViewModel.Scheme), ListSortDirection.Ascending));
+                break;
+            default:
+                SortedSchemes.SortDescriptions.Add(
+                    new SortDescription(nameof(SchemeItemViewModel.Scheme), ListSortDirection.Ascending));
+                break;
         }
 
         SortedSchemes.Refresh();
@@ -210,20 +225,35 @@ public partial class MainViewModel(
         {
             SchemeItemViewModel item = items[index];
             item.LastModifiedUtc = null;
+            item.LastAccessUtc = null;
+            item.IsMissing = true;
+            item.AccessText = "Доступ: —";
 
             if (!string.IsNullOrWhiteSpace(item.ExecutablePath) && File.Exists(item.ExecutablePath))
             {
+                item.IsMissing = false;
                 try
                 {
                     item.LastModifiedUtc = File.GetLastWriteTimeUtc(item.ExecutablePath);
+                    item.LastAccessUtc = File.GetLastAccessTimeUtc(item.ExecutablePath);
+
+                    DateTime localAccess = item.LastAccessUtc.Value.ToLocalTime();
+                    int days = Math.Max(0, (DateTime.Today - localAccess.Date).Days);
+                    string age = days switch
+                    {
+                        0 => "сегодня",
+                        1 => "1 день назад",
+                        _ => $"{days} дн. назад"
+                    };
+                    item.AccessText = $"Доступ: {localAccess:dd.MM.yyyy HH:mm} ({age})";
                 }
                 catch (IOException)
                 {
-                    // A file may become unavailable while the list is being refreshed.
+                    item.IsMissing = true;
                 }
                 catch (UnauthorizedAccessException)
                 {
-                    // Keep the date empty when Windows denies access to the executable.
+                    item.IsMissing = true;
                 }
             }
 

@@ -1,6 +1,7 @@
-using System.Text.RegularExpressions;
-using Microsoft.Win32;
+﻿using Microsoft.Win32;
 using RegeditCustomSchemeViewer.Models;
+using System.IO;
+using System.Text.RegularExpressions;
 
 namespace RegeditCustomSchemeViewer.Services;
 

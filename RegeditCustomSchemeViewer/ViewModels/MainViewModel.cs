@@ -178,7 +178,7 @@ public partial class MainViewModel(
         if (item is null || string.IsNullOrWhiteSpace(item.Scheme))
             return;
 
-        string relativePath = $@"Software\\Classes\\{item.Scheme}";
+        string relativePath = $@"Software\Classes\{item.Scheme}";
         (RegistryHive Hive, RegistryView View, string KeyPath)? registration = null;
         RegistryView[] views = Environment.Is64BitOperatingSystem
             ? [RegistryView.Registry64, RegistryView.Registry32]
@@ -199,7 +199,7 @@ public partial class MainViewModel(
                     string hiveName = hive == RegistryHive.CurrentUser
                         ? "HKEY_CURRENT_USER"
                         : "HKEY_LOCAL_MACHINE";
-                    registration = (hive, view, $@"Computer\\{hiveName}\\{relativePath.Replace('\\', '\\')}");
+                    registration = (hive, view, $@"Computer\{hiveName}\{relativePath}");
                     break;
                 }
                 catch (UnauthorizedAccessException)
@@ -227,7 +227,7 @@ public partial class MainViewModel(
         try
         {
             using RegistryKey regeditKey = Registry.CurrentUser.CreateSubKey(
-                @"Software\\Microsoft\\Windows\\CurrentVersion\\Applets\\Regedit")
+                @"Software\Microsoft\Windows\CurrentVersion\Applets\Regedit")
                 ?? throw new InvalidOperationException("Не удалось открыть настройки Regedit.");
 
             regeditKey.SetValue("LastKey", registration.Value.KeyPath, RegistryValueKind.String);

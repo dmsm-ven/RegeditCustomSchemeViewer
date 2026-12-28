@@ -231,7 +231,7 @@ public partial class MainViewModel(
                 ?? throw new InvalidOperationException("Не удалось открыть настройки Regedit.");
 
             regeditKey.SetValue("LastKey", registration.Value.KeyPath, RegistryValueKind.String);
-            Process.Start(new ProcessStartInfo("regedit.exe") { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo("regedit.exe", "/m") { UseShellExecute = true });
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {

@@ -32,7 +32,7 @@ public partial class AddSchemeWindow : Window
             Scheme = SchemeTextBox.Text.Trim(),
             DisplayName = NameTextBox.Text.Trim(),
             ExecutablePath = PathTextBox.Text.Trim(),
-            Command = $"\\"{PathTextBox.Text.Trim()}\\" \\"%1\\"",
+            Command = $"\"{PathTextBox.Text.Trim()}\" \"%1\"",
             IsManual = true
         };
         DialogResult = true;

@@ -8,6 +8,9 @@
                   MinHeight="560" MinWidth="820"
                   WindowStartupLocation="CenterScreen">
     <DockPanel>
+        <ui:TitleBar Title="Regedit Custom Scheme Viewer"
+                     DockPanel.Dock="Top" />
+
         <Border DockPanel.Dock="Top" Padding="24,20,24,18">
             <Grid>
                 <Grid.ColumnDefinitions>

@@ -225,9 +225,8 @@ public partial class MainViewModel(
         {
             SchemeItemViewModel item = items[index];
             item.LastModifiedUtc = null;
-            item.LastAccessUtc = null;
             item.IsMissing = true;
-            item.AccessText = "Доступ: —";
+            item.ModifiedText = "Изменён: —";
 
             if (!string.IsNullOrWhiteSpace(item.ExecutablePath) && File.Exists(item.ExecutablePath))
             {
@@ -235,17 +234,16 @@ public partial class MainViewModel(
                 try
                 {
                     item.LastModifiedUtc = File.GetLastWriteTimeUtc(item.ExecutablePath);
-                    item.LastAccessUtc = File.GetLastAccessTimeUtc(item.ExecutablePath);
 
-                    DateTime localAccess = item.LastAccessUtc.Value.ToLocalTime();
-                    int days = Math.Max(0, (DateTime.Today - localAccess.Date).Days);
+                    DateTime localModified = item.LastModifiedUtc.Value.ToLocalTime();
+                    int days = Math.Max(0, (DateTime.Today - localModified.Date).Days);
                     string age = days switch
                     {
                         0 => "сегодня",
                         1 => "1 день назад",
                         _ => $"{days} дн. назад"
                     };
-                    item.AccessText = $"Доступ: {localAccess:dd.MM.yyyy HH:mm} ({age})";
+                    item.ModifiedText = $"Изменён: {localModified:dd.MM.yyyy HH:mm} ({age})";
                 }
                 catch (IOException)
                 {

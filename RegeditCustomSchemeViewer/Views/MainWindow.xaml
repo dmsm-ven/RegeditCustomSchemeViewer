@@ -11,42 +11,64 @@
         <ui:TitleBar Title="Regedit Custom Scheme Viewer"
                      DockPanel.Dock="Top" />
 
-        <Border DockPanel.Dock="Top" Padding="24,20,24,18">
+        <Border DockPanel.Dock="Top" Padding="20,12,20,10">
             <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
+
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="URL-протоколы Windows" FontSize="23" FontWeight="SemiBold" />
-                    <TextBlock Text="Просмотр приложений, зарегистрированных в системе для обработки пользовательских ссылок."
-                               Margin="0,5,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                    <TextBlock Text="URL-протоколы Windows" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock Text="Приложения, зарегистрированные для обработки пользовательских ссылок."
+                               Margin="0,3,0,0" FontSize="12"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                TextWrapping="Wrap" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <ui:Button Content="Добавить вручную"
-                               Command="{Binding AddCommand}"
-                               Margin="0,0,8,0" />
-                    <ui:Button Content="Удалить выбранные"
-                               Command="{Binding DeleteSelectedCommand}"
-                               Margin="0,0,8,0" />
-                    <ui:Button Content="Сканировать реестр"
-                               Appearance="Primary"
-                               Command="{Binding ScanCommand}" />
+
+                <ui:Button Grid.Column="1" Content="Сканировать реестр"
+                           Appearance="Primary"
+                           Command="{Binding ScanCommand}"
+                           VerticalAlignment="Center" />
+
+                <TextBlock Grid.Row="1" Text="{Binding LastScanText}"
+                           Margin="0,12,0,0" FontSize="11"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           VerticalAlignment="Center" />
+
+                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal"
+                            VerticalAlignment="Center" Margin="16,10,0,0">
+                    <TextBlock Text="Сортировка:" Margin="0,0,8,0"
+                               VerticalAlignment="Center" FontSize="11"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <ComboBox Width="190" Height="30"
+                              SelectedValuePath="Tag"
+                              SelectedValue="{Binding SortMode, UpdateSourceTrigger=PropertyChanged}">
+                        <ComboBoxItem Content="По алфавиту (A–Z)" Tag="A-Z" />
+                        <ComboBoxItem Content="По дате EXE (новые)" Tag="Modified" />
+                    </ComboBox>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <Border DockPanel.Dock="Bottom" Padding="24,12"
+        <Border DockPanel.Dock="Bottom" Padding="20,9"
                 BorderThickness="0,1,0,0"
                 BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
             <DockPanel>
                 <TextBlock Text="{Binding StatusText}"
+                           FontSize="11"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                            VerticalAlignment="Center" />
-                <Grid DockPanel.Dock="Right" Width="20" Height="20">
-                    <Grid.Style>
-                        <Style TargetType="Grid">
+                <ProgressBar DockPanel.Dock="Right" Width="150" Height="4"
+                             Minimum="0" Maximum="100"
+                             Value="{Binding ProgressValue}"
+                             VerticalAlignment="Center" Margin="12,0,0,0">
+                    <ProgressBar.Style>
+                        <Style TargetType="ProgressBar">
                             <Setter Property="Visibility" Value="Collapsed" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsBusy}" Value="True">
@@ -54,15 +76,14 @@
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </Grid.Style>
-                    <ui:ProgressRing Width="20" Height="20" IsIndeterminate="True" />
-                </Grid>
+                    </ProgressBar.Style>
+                </ProgressBar>
             </DockPanel>
         </Border>
 
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <Grid Margin="24,4,24,24">
-                <ItemsControl ItemsSource="{Binding Schemes}">
+            <Grid Margin="20,4,8,20">
+                <ItemsControl ItemsSource="{Binding SortedSchemes}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel Orientation="Horizontal" />
@@ -70,42 +91,44 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:SchemeItemViewModel}">
-                            <ui:Card Width="264" MinHeight="196" Margin="0,0,16,16" Padding="16">
+                            <ui:Card Width="212" MinHeight="156" Margin="0,0,12,12" Padding="12">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />
-                                        <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
                                     <DockPanel LastChildFill="True">
+                                        <ui:Button DockPanel.Dock="Right"
+                                                   Icon="{ui:SymbolIcon Symbol=FolderOpen24}"
+                                                   Padding="5" MinWidth="30" MinHeight="30"
+                                                   ToolTip="Открыть расположение EXE-файла"
+                                                   Command="{Binding DataContext.RevealCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                   CommandParameter="{Binding}"
+                                                   VerticalAlignment="Center" />
                                         <ui:Badge x:Name="ManualBadge" DockPanel.Dock="Right"
-                                                  Content="MANUAL"
-                                                  Margin="8,0,0,0"
+                                                  Content="MANUAL" FontSize="9"
+                                                  Margin="0,0,6,0"
                                                   VerticalAlignment="Center"
                                                   Visibility="Collapsed" />
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Center"
-                                                      Margin="0,0,10,0" />
-                                            <TextBlock Text="{Binding Scheme}" FontWeight="SemiBold"
-                                                       FontSize="16" TextTrimming="CharacterEllipsis"
-                                                       VerticalAlignment="Center" />
-                                        </StackPanel>
+                                        <TextBlock Text="{Binding Scheme}" FontWeight="SemiBold"
+                                                   FontSize="13" TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Center" />
                                     </DockPanel>
 
-                                    <Grid Grid.Row="1" Margin="0,18,0,16">
+                                    <Grid Grid.Row="1" Margin="0,12,0,0">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="58" />
+                                            <ColumnDefinition Width="44" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <Border Width="52" Height="52"
+                                        <Border Width="40" Height="40"
                                                 Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
-                                                CornerRadius="10"
+                                                CornerRadius="8"
                                                 VerticalAlignment="Top">
                                             <Grid>
-                                                <Image Source="{Binding Icon}" Width="40" Height="40"
+                                                <Image Source="{Binding Icon}" Width="32" Height="32"
                                                        Stretch="Uniform" />
-                                                <TextBlock Text="◇" FontSize="27"
+                                                <TextBlock Text="◇" FontSize="22"
                                                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center">
                                                     <TextBlock.Style>
@@ -121,21 +144,14 @@
                                                 </TextBlock>
                                             </Grid>
                                         </Border>
-                                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding DisplayName}" FontWeight="Medium"
-                                                       TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding ExecutablePath}"
-                                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                                                       FontSize="11" TextWrapping="Wrap"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       MaxHeight="34" Margin="0,5,0,0" />
-                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Margin="9,0,0,0"
+                                                   Text="{Binding ExecutablePath}"
+                                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                                   FontSize="10" TextWrapping="Wrap"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   MaxHeight="48"
+                                                   VerticalAlignment="Center" />
                                     </Grid>
-
-                                    <ui:Button Grid.Row="2" Content="Открыть расположение"
-                                               HorizontalAlignment="Stretch"
-                                               Command="{Binding DataContext.RevealCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                               CommandParameter="{Binding}" />
                                 </Grid>
                             </ui:Card>
                             <DataTemplate.Triggers>
@@ -150,10 +166,11 @@
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                             MaxWidth="420">
                     <TextBlock Text="Пользовательские протоколы не найдены"
-                               FontSize="18" FontWeight="SemiBold"
+                               FontSize="16" FontWeight="SemiBold"
                                HorizontalAlignment="Center" TextAlignment="Center" />
-                    <TextBlock Text="Запусти сканирование реестра или добавь запись вручную, чтобы увидеть её здесь."
-                               Margin="0,8,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                    <TextBlock Text="Запусти сканирование реестра, чтобы увидеть найденные протоколы."
+                               Margin="0,7,0,0" FontSize="12"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                TextWrapping="Wrap" TextAlignment="Center" />
                     <StackPanel.Style>
                         <Style TargetType="StackPanel">

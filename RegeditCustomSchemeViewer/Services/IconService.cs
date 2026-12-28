@@ -44,9 +44,9 @@ public sealed class IconService : IIconService
         public int IconIndex;
         public uint Attributes;
         [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)]
-        public string DisplayName = string.Empty;
+        public string? DisplayName;
         [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)]
-        public string TypeName = string.Empty;
+        public string? TypeName;
     }
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]

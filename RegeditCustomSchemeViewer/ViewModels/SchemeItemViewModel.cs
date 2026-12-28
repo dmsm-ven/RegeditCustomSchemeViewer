@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using RegeditCustomSchemeViewer.Models;
@@ -21,6 +22,9 @@ public partial class SchemeItemViewModel : ObservableObject
     public string DisplayName { get; }
     public string Command { get; }
     public string? ExecutablePath { get; }
+    public string ParentFolderName => string.IsNullOrWhiteSpace(ExecutablePath)
+        ? "—"
+        : Path.GetFileName(Path.GetDirectoryName(ExecutablePath)) ?? "—";
     public bool IsManual { get; }
     public ImageSource? Icon { get; }
 

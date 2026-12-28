@@ -120,19 +120,20 @@
                                                    Padding="4,0"
                                                    MinWidth="30" MinHeight="30"
                                                    ToolTip="Дополнительные действия"
+                                                   Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                    Click="CardActionsButton_Click"
                                                    VerticalAlignment="Center">
                                             <Button.ContextMenu>
-                                                <ContextMenu>
+                                                <ContextMenu DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
                                                     <MenuItem Header="Открыть в проводнике"
-                                                              Command="{Binding PlacementTarget.DataContext.RevealCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                              Command="{Binding RevealCommand}"
                                                               CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
                                                         <MenuItem.Icon>
                                                             <ui:SymbolIcon Symbol="FolderOpen24" />
                                                         </MenuItem.Icon>
                                                     </MenuItem>
                                                     <MenuItem Header="Открыть в Regedit"
-                                                              Command="{Binding PlacementTarget.DataContext.OpenRegistryCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                              Command="{Binding OpenRegistryCommand}"
                                                               CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
                                                         <MenuItem.Icon>
                                                             <ui:SymbolIcon Symbol="Database24" />

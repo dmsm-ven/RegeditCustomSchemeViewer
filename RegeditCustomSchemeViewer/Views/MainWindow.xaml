@@ -94,11 +94,15 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:SchemeItemViewModel}">
-                            <ui:Card Width="212" MinHeight="156" Margin="0,0,12,8" Padding="12" Opacity="{Binding CardOpacity}">
+                            <ui:Card Width="212" MinHeight="156" Margin="0,0,12,8" Padding="12"
+                                    Background="#202124" Foreground="#F1F3F4"
+                                    BorderBrush="#3A3D42" BorderThickness="1"
+                                    Opacity="{Binding CardOpacity}">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
                                     <DockPanel LastChildFill="True">
@@ -125,14 +129,14 @@
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <Border Width="40" Height="40"
-                                                Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
+                                                Background="#303238"
                                                 CornerRadius="8"
                                                 VerticalAlignment="Top">
                                             <Grid>
                                                 <Image Source="{Binding Icon}" Width="32" Height="32"
                                                        Stretch="Uniform" />
                                                 <TextBlock Text="◇" FontSize="22"
-                                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                                           Foreground="#AEB6C2"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
@@ -154,9 +158,9 @@
                                                    TextTrimming="CharacterEllipsis"
                                                    MaxHeight="42"
                                                    VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1" Margin="9,45,0,0"
+                                        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0"
                                                    Text="{Binding AccessText}"
-                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   Foreground="#D0D7DE"
                                                    FontSize="9" TextTrimming="CharacterEllipsis"
                                                    VerticalAlignment="Top" />
                                     </Grid>

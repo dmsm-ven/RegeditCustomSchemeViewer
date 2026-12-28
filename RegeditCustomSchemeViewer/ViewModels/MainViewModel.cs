@@ -34,6 +34,9 @@ public partial class MainViewModel(
     private string sortMode = "A-Z";
 
     [ObservableProperty]
+    private string viewMode = "Cards";
+
+    [ObservableProperty]
     private bool isBusy;
 
     [ObservableProperty]
@@ -218,9 +221,7 @@ public partial class MainViewModel(
 
         if (registration is null)
         {
-            await interactionService.ShowMessageAsync(
-                "Запись этого протокола не найдена в реестре. Возможно, карточка добавлена вручную.",
-                "Редактор реестра");
+            StatusText = "Запись протокола не найдена в реестре. Возможно, эта запись добавлена вручную.";
             return;
         }
 
@@ -228,9 +229,7 @@ public partial class MainViewModel(
         {
             System.Windows.Clipboard.SetText(registration.Value.KeyPath);
             Process.Start(new ProcessStartInfo("regedit.exe") { UseShellExecute = true });
-            await interactionService.ShowMessageAsync(
-                $"Путь скопирован в буфер обмена:\n{registration.Value.KeyPath}",
-                "Редактор реестра");
+            StatusText = $"Путь реестра скопирован: {registration.Value.KeyPath}";
         }
         catch (Exception ex) when (ex is IOException
                                    or UnauthorizedAccessException
@@ -238,7 +237,7 @@ public partial class MainViewModel(
                                    or InvalidOperationException
                                    or System.Runtime.InteropServices.ExternalException)
         {
-            await interactionService.ShowMessageAsync(ex.Message, "Не удалось открыть Regedit");
+            StatusText = $"Не удалось открыть Regedit или скопировать путь: {ex.Message}";
         }
     }
 

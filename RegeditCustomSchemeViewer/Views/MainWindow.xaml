@@ -98,6 +98,13 @@
                                     Background="#202124" Foreground="#F1F3F4"
                                     BorderBrush="#3A3D42" BorderThickness="1"
                                     Opacity="{Binding CardOpacity}">
+                                <ui:Card.Effect>
+                                    <DropShadowEffect Color="#000000"
+                                                      BlurRadius="12"
+                                                      ShadowDepth="2"
+                                                      Direction="270"
+                                                      Opacity="0.22" />
+                                </ui:Card.Effect>
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
@@ -105,7 +112,8 @@
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
-                                    <DockPanel LastChildFill="True">
+                                    <!-- Protocol name and actions -->
+                                    <DockPanel Grid.Row="0" LastChildFill="True">
                                         <ui:Button DockPanel.Dock="Right"
                                                    Icon="{ui:SymbolIcon Symbol=FolderOpen24}"
                                                    Padding="5" MinWidth="30" MinHeight="30"
@@ -118,11 +126,15 @@
                                                   Margin="0,0,6,0"
                                                   VerticalAlignment="Center"
                                                   Visibility="Collapsed" />
-                                        <TextBlock Text="{Binding Scheme}" FontWeight="SemiBold"
-                                                   FontSize="13" TextTrimming="CharacterEllipsis"
+                                        <TextBlock Text="{Binding Scheme}"
+                                                   Foreground="#F1F3F4"
+                                                   FontWeight="SemiBold"
+                                                   FontSize="13"
+                                                   TextTrimming="CharacterEllipsis"
                                                    VerticalAlignment="Center" />
                                     </DockPanel>
 
+                                    <!-- Executable icon and path -->
                                     <Grid Grid.Row="1" Margin="0,8,0,0">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="44" />
@@ -153,17 +165,21 @@
                                         </Border>
                                         <TextBlock Grid.Column="1" Margin="9,0,0,0"
                                                    Text="{Binding ExecutablePath}"
-                                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                                   Foreground="#BFC7D1"
                                                    FontSize="10" TextWrapping="Wrap"
                                                    TextTrimming="CharacterEllipsis"
                                                    MaxHeight="42"
                                                    VerticalAlignment="Center" />
-                                        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0"
-                                                   Text="{Binding AccessText}"
-                                                   Foreground="#D0D7DE"
-                                                   FontSize="9" TextTrimming="CharacterEllipsis"
-                                                   VerticalAlignment="Top" />
                                     </Grid>
+
+                                    <!-- Access timestamp spans the full card width -->
+                                    <TextBlock Grid.Row="2"
+                                               Margin="0,8,0,0"
+                                               Text="{Binding AccessText}"
+                                               Foreground="#D0D7DE"
+                                               FontSize="9"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Top" />
                                 </Grid>
                             </ui:Card>
                             <DataTemplate.Triggers>

@@ -4,6 +4,7 @@
                   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                   xmlns:vm="clr-namespace:RegeditCustomSchemeViewer.ViewModels"
                   Title="Regedit Custom Scheme Viewer"
+                  Icon="pack://application:,,,/app-icon.ico"
                   Height="780" Width="1180"
                   MinHeight="560" MinWidth="820"
                   WindowStartupLocation="CenterScreen">
@@ -93,8 +94,18 @@
             </DockPanel>
         </Border>
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <Grid Margin="20,4,8,20">
+        <Grid Margin="20,4,8,20">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer.Style>
+                    <Style TargetType="ScrollViewer">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ViewMode}" Value="Cards">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ScrollViewer.Style>
                 <ItemsControl ItemsSource="{Binding SortedSchemes}">
                     <ItemsControl.Style>
                         <Style TargetType="ItemsControl">
@@ -230,6 +241,7 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+            </ScrollViewer>
 
                 <DataGrid ItemsSource="{Binding SortedSchemes}"
                           AutoGenerateColumns="False"
@@ -238,12 +250,34 @@
                           IsReadOnly="True"
                           HeadersVisibility="Column"
                           GridLinesVisibility="Horizontal"
-                          RowHeight="48"
+                          RowHeight="34"
                           MinColumnWidth="70"
+                          RowHeaderWidth="0"
+                          CanUserResizeRows="False"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          HorizontalGridLinesBrush="#62666F"
+                          VerticalGridLinesBrush="Transparent"
                           Background="{DynamicResource ControlFillColorDefaultBrush}"
                           BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                           BorderThickness="1"
                           AlternationCount="2">
+                    <DataGrid.CellStyle>
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="Padding" Value="4,0" />
+                            <Setter Property="FontSize" Value="10" />
+                            <Setter Property="VerticalContentAlignment" Value="Center" />
+                            <Setter Property="BorderBrush" Value="#62666F" />
+                            <Setter Property="BorderThickness" Value="0,0,0,1" />
+                        </Style>
+                    </DataGrid.CellStyle>
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="FontSize" Value="10" />
+                            <Setter Property="Padding" Value="5,2" />
+                            <Setter Property="Height" Value="32" />
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
                     <DataGrid.Style>
                         <Style TargetType="DataGrid">
                             <Setter Property="Visibility" Value="Collapsed" />
@@ -258,7 +292,7 @@
                         <DataGridTemplateColumn Header="Иконка" Width="62">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Image Source="{Binding Icon}" Width="30" Height="30"
+                                    <Image Source="{Binding Icon}" Width="24" Height="24"
                                            Stretch="Uniform" HorizontalAlignment="Center" />
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -269,15 +303,23 @@
                                             Width="170" />
                         <DataGridTextColumn Header="Полный путь к EXE" Binding="{Binding ExecutablePath}"
                                             Width="*" />
-                        <DataGridTextColumn Header="Изменён" Binding="{Binding ModifiedText}"
-                                            Width="190" />
+                        <DataGridTemplateColumn Header="Изменён" Width="145">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding LastModifiedUtc, StringFormat={}{0:dd.MM.yyyy HH:mm}, TargetNullValue=—}"
+                                               FontSize="9"
+                                               VerticalAlignment="Center"
+                                               ToolTip="{Binding ModifiedText}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                         <DataGridTemplateColumn Header="Действия" Width="82">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <ui:Button Content="⋯"
                                                FontSize="20"
                                                Padding="4,0"
-                                               MinWidth="34" MinHeight="30"
+                                               MinWidth="30" MinHeight="26"
                                                ToolTip="Дополнительные действия"
                                                Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                Click="CardActionsButton_Click"
@@ -328,7 +370,32 @@
                         </Style>
                     </StackPanel.Style>
                 </StackPanel>
+
+                <Border Panel.ZIndex="20"
+                        Background="#EAF3F4F6">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                        <ui:ProgressRing IsIndeterminate="True"
+                                         Width="46" Height="46"
+                                         HorizontalAlignment="Center" />
+                        <TextBlock Text="Выполняется повторная проверка реестра..."
+                                   Margin="0,14,0,0"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Border>
             </Grid>
-        </ScrollViewer>
     </DockPanel>
 </ui:FluentWindow>

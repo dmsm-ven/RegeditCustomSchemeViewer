@@ -10,6 +10,7 @@ A Windows WPF desktop application for viewing URL protocol handlers registered i
 - Reveal the executable in Windows Explorer.
 - Add custom entries to the local application list.
 - Hide or remove entries from the list without modifying Windows Registry.
+- Fluent interface built with [WPF UI](https://github.com/lepoco/wpfui).
 
 ## Requirements
 
@@ -23,4 +24,4 @@ Open the solution in Visual Studio or run:
     dotnet restore
     dotnet build RegeditCustomSchemeViewer.slnx -c Release
 
-The local list is stored in %LOCALAPPDATA%\RegeditCustomSchemeViewer\schemes.db.
+The local list is stored in %LOCALAPPDATA%\\RegeditCustomSchemeViewer\\schemes.db.

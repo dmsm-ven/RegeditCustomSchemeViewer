@@ -1,7 +1,6 @@
-using System.Windows;
-using Microsoft.Win32;
-using RegeditCustomSchemeViewer.Models;
+﻿using RegeditCustomSchemeViewer.Models;
 using RegeditCustomSchemeViewer.Views;
+using System.Windows;
 
 namespace RegeditCustomSchemeViewer.Services;
 
@@ -31,7 +30,7 @@ public sealed class UserInteractionService : IUserInteractionService
 
     public async Task ShowMessageAsync(string message, string title)
     {
-        var dialog = new MessageBox
+        var dialog = new Wpf.Ui.Controls.MessageBox
         {
             Owner = Application.Current.MainWindow,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,

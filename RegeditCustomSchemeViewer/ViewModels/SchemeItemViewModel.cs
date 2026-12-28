@@ -26,4 +26,17 @@ public partial class SchemeItemViewModel : ObservableObject
 
     [ObservableProperty]
     private DateTime? lastModifiedUtc;
+
+    [ObservableProperty]
+    private DateTime? lastAccessUtc;
+
+    [ObservableProperty]
+    private bool isMissing;
+
+    [ObservableProperty]
+    private string accessText = "Доступ: —";
+
+    public double CardOpacity => IsMissing ? 0.7 : 1.0;
+
+    partial void OnIsMissingChanged(bool value) => OnPropertyChanged(nameof(CardOpacity));
 }

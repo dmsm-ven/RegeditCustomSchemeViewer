@@ -50,6 +50,7 @@ public partial class App : Application
         await _host.Services.GetRequiredService<SchemeRepository>().InitializeAsync();
         MainWindow = _host.Services.GetRequiredService<MainWindow>();
         MainWindow.Show();
+        await _host.Services.GetRequiredService<MainViewModel>().InitializeAsync();
     }
 
     protected override async void OnExit(ExitEventArgs e)

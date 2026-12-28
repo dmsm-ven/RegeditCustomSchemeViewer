@@ -1,10 +1,11 @@
 using System.Windows;
 using Microsoft.Win32;
 using RegeditCustomSchemeViewer.Models;
+using Wpf.Ui.Controls;
 
 namespace RegeditCustomSchemeViewer.Views;
 
-public partial class AddSchemeWindow : Window
+public partial class AddSchemeWindow : FluentWindow
 {
     public RegisteredScheme? Result { get; private set; }
 

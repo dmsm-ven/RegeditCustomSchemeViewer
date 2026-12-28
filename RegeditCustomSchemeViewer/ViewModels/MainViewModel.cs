@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using Microsoft.Win32;
 using System.Text.RegularExpressions;
 using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -169,6 +170,73 @@ public partial class MainViewModel(
             Process.Start(new ProcessStartInfo("explorer.exe", directory) { UseShellExecute = true });
         else
             await interactionService.ShowMessageAsync("Файл и его папка не найдены.", "Проводник");
+    }
+
+    [RelayCommand]
+    private async Task OpenRegistryAsync(SchemeItemViewModel? item)
+    {
+        if (item is null || string.IsNullOrWhiteSpace(item.Scheme))
+            return;
+
+        string relativePath = $@"Software\\Classes\\{item.Scheme}";
+        (RegistryHive Hive, RegistryView View, string KeyPath)? registration = null;
+        RegistryView[] views = Environment.Is64BitOperatingSystem
+            ? [RegistryView.Registry64, RegistryView.Registry32]
+            : [RegistryView.Default];
+
+        foreach (RegistryHive hive in new[] { RegistryHive.CurrentUser, RegistryHive.LocalMachine })
+        {
+            foreach (RegistryView view in views)
+            {
+                try
+                {
+                    using RegistryKey baseKey = RegistryKey.OpenBaseKey(hive, view);
+                    using RegistryKey? key = baseKey.OpenSubKey(relativePath);
+                    if (key is null ||
+                        !key.GetValueNames().Contains("URL Protocol", StringComparer.OrdinalIgnoreCase))
+                        continue;
+
+                    string hiveName = hive == RegistryHive.CurrentUser
+                        ? "HKEY_CURRENT_USER"
+                        : "HKEY_LOCAL_MACHINE";
+                    registration = (hive, view, $@"Computer\\{hiveName}\\{relativePath.Replace('\\', '\\')}");
+                    break;
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    // Continue with the next registry hive/view.
+                }
+                catch (System.Security.SecurityException)
+                {
+                    // Continue with the next registry hive/view.
+                }
+            }
+
+            if (registration is not null)
+                break;
+        }
+
+        if (registration is null)
+        {
+            await interactionService.ShowMessageAsync(
+                "Запись этого протокола не найдена в реестре. Возможно, карточка добавлена вручную.",
+                "Редактор реестра");
+            return;
+        }
+
+        try
+        {
+            using RegistryKey regeditKey = Registry.CurrentUser.CreateSubKey(
+                @"Software\\Microsoft\\Windows\\CurrentVersion\\Applets\\Regedit")
+                ?? throw new InvalidOperationException("Не удалось открыть настройки Regedit.");
+
+            regeditKey.SetValue("LastKey", registration.Value.KeyPath, RegistryValueKind.String);
+            Process.Start(new ProcessStartInfo("regedit.exe") { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            await interactionService.ShowMessageAsync(ex.Message, "Не удалось открыть Regedit");
+        }
     }
 
     partial void OnSortModeChanged(string value)

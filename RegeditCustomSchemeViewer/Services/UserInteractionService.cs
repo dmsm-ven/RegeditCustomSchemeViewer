@@ -2,7 +2,6 @@ using System.Windows;
 using Microsoft.Win32;
 using RegeditCustomSchemeViewer.Models;
 using RegeditCustomSchemeViewer.Views;
-using Wpf.Ui.Controls;
 
 namespace RegeditCustomSchemeViewer.Services;
 
@@ -16,7 +15,7 @@ public sealed class UserInteractionService : IUserInteractionService
 
     public async Task<bool> ConfirmDeleteAsync(int count)
     {
-        var dialog = new MessageBox
+        var dialog = new Wpf.Ui.Controls.MessageBox
         {
             Owner = Application.Current.MainWindow,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -27,7 +26,7 @@ public sealed class UserInteractionService : IUserInteractionService
             IsCloseButtonEnabled = false
         };
 
-        return await dialog.ShowDialogAsync() == MessageBoxResult.Primary;
+        return await dialog.ShowDialogAsync() == Wpf.Ui.Controls.MessageBoxResult.Primary;
     }
 
     public async Task ShowMessageAsync(string message, string title)

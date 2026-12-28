@@ -21,7 +21,7 @@ public partial class MainViewModel(
     private static readonly Regex SchemePattern = new(@"^[A-Za-z][A-Za-z0-9+.-]{0,127}$", RegexOptions.Compiled);
 
     public ObservableCollection<SchemeItemViewModel> Schemes { get; } = [];
-    public ICollectionView SortedSchemes { get; } = CollectionViewSource.GetDefaultView(Schemes);
+    public ICollectionView SortedSchemes => CollectionViewSource.GetDefaultView(Schemes);
 
     [ObservableProperty]
     private string statusText = "Загрузка сохранённого списка...";
@@ -144,33 +144,6 @@ public partial class MainViewModel(
 
         await repository.AddManualAsync(item.Scheme, item.DisplayName, item.ExecutablePath);
         await ScanAsync();
-    }
-
-    [RelayCommand]
-    private async Task DeleteSelectedAsync()
-    {
-        SchemeItemViewModel[] selected = Schemes.Where(x => x.IsSelected).ToArray();
-        if (selected.Length == 0)
-        {
-            await interactionService.ShowMessageAsync("Сначала отметь элементы, которые нужно удалить.", "Удаление");
-            return;
-        }
-
-        if (!await interactionService.ConfirmDeleteAsync(selected.Length))
-            return;
-
-        foreach (SchemeItemViewModel item in selected)
-        {
-            if (item.IsManual)
-                await repository.RemoveManualAsync(item.Scheme);
-
-            await repository.HideAsync(item.Scheme);
-        }
-
-        foreach (SchemeItemViewModel item in selected)
-            Schemes.Remove(item);
-
-        StatusText = $"Удалено из списка: {selected.Length}. Записи Windows Registry не изменялись.";
     }
 
     [RelayCommand]

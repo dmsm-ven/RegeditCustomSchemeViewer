@@ -28,6 +28,9 @@ public partial class MainViewModel(
     private string statusText = "Загрузка сохранённого списка...";
 
     [ObservableProperty]
+    private string busyText = "Загрузка сохранённого списка...";
+
+    [ObservableProperty]
     private string lastScanText = "Сканирование ещё не выполнялось.";
 
     [ObservableProperty]
@@ -50,6 +53,7 @@ public partial class MainViewModel(
         try
         {
             IsBusy = true;
+            BusyText = "Загрузка сохранённого списка...";
             ProgressValue = 0;
             IReadOnlyList<RegisteredScheme> cached = await repository.GetCachedAsync();
             IReadOnlyList<RegisteredScheme> manual = await repository.GetManualAsync();
@@ -89,6 +93,7 @@ public partial class MainViewModel(
         try
         {
             IsBusy = true;
+            BusyText = "Выполняется повторная проверка реестра...";
             ProgressValue = 0;
             StatusText = "Сканирование реестра...";
             IReadOnlyList<RegisteredScheme> detected = await scanner.ScanAsync();

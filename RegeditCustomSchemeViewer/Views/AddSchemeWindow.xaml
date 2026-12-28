@@ -1,0 +1,37 @@
+<Window x:Class="RegeditCustomSchemeViewer.Views.AddSchemeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Добавить URL-схему" Width="480" Height="330"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        Background="White">
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Text="Добавление пользовательской схемы" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,18" />
+        <StackPanel Grid.Row="1" Margin="0,0,0,12">
+            <TextBlock Text="Протокол (например, myapp)" Margin="0,0,0,5" />
+            <TextBox x:Name="SchemeTextBox" Height="30" Padding="6,4" />
+        </StackPanel>
+        <StackPanel Grid.Row="2" Margin="0,0,0,12">
+            <TextBlock Text="Название" Margin="0,0,0,5" />
+            <TextBox x:Name="NameTextBox" Height="30" Padding="6,4" />
+        </StackPanel>
+        <StackPanel Grid.Row="3">
+            <TextBlock Text="Путь к EXE" Margin="0,0,0,5" />
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Обзор..." Click="Browse_Click" Margin="8,0,0,0" />
+                <TextBox x:Name="PathTextBox" Height="30" Padding="6,4" />
+            </DockPanel>
+        </StackPanel>
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="Отмена" IsCancel="True" />
+            <Button Content="Добавить" IsDefault="True" Click="Add_Click" Margin="0" />
+        </StackPanel>
+    </Grid>
+</Window>

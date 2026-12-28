@@ -250,13 +250,19 @@
                           IsReadOnly="True"
                           HeadersVisibility="Column"
                           GridLinesVisibility="Horizontal"
-                          RowHeight="34"
+                          RowHeight="24"
                           MinColumnWidth="70"
                           RowHeaderWidth="0"
                           CanUserResizeRows="False"
                           ScrollViewer.VerticalScrollBarVisibility="Auto"
                           ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                          HorizontalGridLinesBrush="#62666F"
+                          ScrollViewer.CanContentScroll="True"
+                          EnableRowVirtualization="True"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          VirtualizingPanel.ScrollUnit="Pixel"
+                          VerticalAlignment="Stretch"
+                          HorizontalGridLinesBrush="#C7CBD1"
                           VerticalGridLinesBrush="Transparent"
                           Background="{DynamicResource ControlFillColorDefaultBrush}"
                           BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
@@ -264,18 +270,18 @@
                           AlternationCount="2">
                     <DataGrid.CellStyle>
                         <Style TargetType="DataGridCell">
-                            <Setter Property="Padding" Value="4,0" />
-                            <Setter Property="FontSize" Value="10" />
+                            <Setter Property="Padding" Value="2,0" />
+                            <Setter Property="FontSize" Value="9" />
                             <Setter Property="VerticalContentAlignment" Value="Center" />
-                            <Setter Property="BorderBrush" Value="#62666F" />
+                            <Setter Property="BorderBrush" Value="#C7CBD1" />
                             <Setter Property="BorderThickness" Value="0,0,0,1" />
                         </Style>
                     </DataGrid.CellStyle>
                     <DataGrid.ColumnHeaderStyle>
                         <Style TargetType="DataGridColumnHeader">
-                            <Setter Property="FontSize" Value="10" />
-                            <Setter Property="Padding" Value="5,2" />
-                            <Setter Property="Height" Value="32" />
+                            <Setter Property="FontSize" Value="9" />
+                            <Setter Property="Padding" Value="4,1" />
+                            <Setter Property="Height" Value="27" />
                         </Style>
                     </DataGrid.ColumnHeaderStyle>
                     <DataGrid.Style>
@@ -289,37 +295,38 @@
                         </Style>
                     </DataGrid.Style>
                     <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="Иконка" Width="62">
+                        <DataGridTemplateColumn Header="Иконка" Width="52">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Image Source="{Binding Icon}" Width="24" Height="24"
+                                    <Image Source="{Binding Icon}" Width="18" Height="18"
                                            Stretch="Uniform" HorizontalAlignment="Center" />
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
                         <DataGridTextColumn Header="Название" Binding="{Binding Scheme}"
-                                            Width="170" />
+                                            Width="150" />
                         <DataGridTextColumn Header="Папка" Binding="{Binding ParentFolderName}"
-                                            Width="170" />
+                                            Width="145" />
                         <DataGridTextColumn Header="Полный путь к EXE" Binding="{Binding ExecutablePath}"
                                             Width="*" />
-                        <DataGridTemplateColumn Header="Изменён" Width="145">
+                        <DataGridTemplateColumn Header="Изменён" Width="122">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding LastModifiedUtc, StringFormat={}{0:dd.MM.yyyy HH:mm}, TargetNullValue=—}"
-                                               FontSize="9"
+                                    <TextBlock Text="{Binding LastModifiedUtc, StringFormat={}{0:dd.MM.yy HH:mm}, TargetNullValue=—}"
+                                               FontSize="8"
+                                               TextWrapping="NoWrap"
                                                VerticalAlignment="Center"
                                                ToolTip="{Binding ModifiedText}" />
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Действия" Width="82">
+                        <DataGridTemplateColumn Header="Действия" Width="62">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <ui:Button Content="⋯"
                                                FontSize="20"
                                                Padding="4,0"
-                                               MinWidth="30" MinHeight="26"
+                                               MinWidth="24" MinHeight="20"
                                                ToolTip="Дополнительные действия"
                                                Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                Click="CardActionsButton_Click"
@@ -371,7 +378,7 @@
                     </StackPanel.Style>
                 </StackPanel>
 
-                <Border Panel.ZIndex="20"
+                <Border Panel.ZIndex="100"
                         Background="#EAF3F4F6">
                     <Border.Style>
                         <Style TargetType="Border">
@@ -386,9 +393,9 @@
                     <StackPanel HorizontalAlignment="Center"
                                 VerticalAlignment="Center">
                         <ui:ProgressRing IsIndeterminate="True"
-                                         Width="46" Height="46"
+                                         Width="52" Height="52"
                                          HorizontalAlignment="Center" />
-                        <TextBlock Text="Выполняется повторная проверка реестра..."
+                        <TextBlock Text="{Binding BusyText}"
                                    Margin="0,14,0,0"
                                    FontSize="13"
                                    FontWeight="SemiBold"

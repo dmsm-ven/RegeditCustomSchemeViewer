@@ -121,11 +121,11 @@ public partial class MainViewModel(
     }
 
     [RelayCommand]
-    private void Reveal(SchemeItemViewModel? item)
+    private async Task RevealAsync(SchemeItemViewModel? item)
     {
         if (item?.ExecutablePath is not { Length: > 0 } path)
         {
-            _ = interactionService.ShowMessageAsync("Путь к исполняемому файлу не определён.", "Проводник");
+            await interactionService.ShowMessageAsync("Путь к исполняемому файлу не определён.", "Проводник");
             return;
         }
 
@@ -142,6 +142,6 @@ public partial class MainViewModel(
         if (!string.IsNullOrWhiteSpace(directory) && Directory.Exists(directory))
             Process.Start(new ProcessStartInfo("explorer.exe", directory) { UseShellExecute = true });
         else
-            _ = interactionService.ShowMessageAsync("Файл и его папка не найдены.", "Проводник");
+            await interactionService.ShowMessageAsync("Файл и его папка не найдены.", "Проводник");
     }
 }

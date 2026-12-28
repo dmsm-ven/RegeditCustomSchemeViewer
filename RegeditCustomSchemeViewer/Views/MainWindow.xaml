@@ -45,11 +45,14 @@
                     <TextBlock Text="Сортировка:" Margin="0,0,8,0"
                                VerticalAlignment="Center" FontSize="11"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <ComboBox Width="190" Height="30"
+                    <ComboBox Width="210" Height="38"
                               SelectedValuePath="Tag"
                               SelectedValue="{Binding SortMode, UpdateSourceTrigger=PropertyChanged}">
                         <ComboBoxItem Content="По алфавиту (A–Z)" Tag="A-Z" />
-                        <ComboBoxItem Content="По дате EXE (новые)" Tag="Modified" />
+                        <ComboBoxItem Content="По алфавиту (Z–A)" Tag="Z-A" />
+                        <ComboBoxItem Content="По дате EXE (новые → старые)" Tag="ModifiedNewest" />
+                        <ComboBoxItem Content="По дате EXE (старые → новые)" Tag="ModifiedOldest" />
+                        <ComboBoxItem Content="Показать только отсутствующие" Tag="Missing" />
                     </ComboBox>
                 </StackPanel>
             </Grid>
@@ -91,7 +94,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:SchemeItemViewModel}">
-                            <ui:Card Width="212" MinHeight="156" Margin="0,0,12,12" Padding="12">
+                            <ui:Card Width="212" MinHeight="156" Margin="0,0,12,8" Padding="12" Opacity="{Binding CardOpacity}">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
@@ -116,7 +119,7 @@
                                                    VerticalAlignment="Center" />
                                     </DockPanel>
 
-                                    <Grid Grid.Row="1" Margin="0,12,0,0">
+                                    <Grid Grid.Row="1" Margin="0,8,0,0">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="44" />
                                             <ColumnDefinition Width="*" />
@@ -149,8 +152,13 @@
                                                    Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                                    FontSize="10" TextWrapping="Wrap"
                                                    TextTrimming="CharacterEllipsis"
-                                                   MaxHeight="48"
+                                                   MaxHeight="42"
                                                    VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Margin="9,45,0,0"
+                                                   Text="{Binding AccessText}"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   FontSize="9" TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Top" />
                                     </Grid>
                                 </Grid>
                             </ui:Card>

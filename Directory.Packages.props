@@ -7,5 +7,6 @@
     <PackageVersion Include="Dapper" Version="2.1.100" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+    <PackageVersion Include="WPF-UI" Version="4.1.0" />
   </ItemGroup>
 </Project>

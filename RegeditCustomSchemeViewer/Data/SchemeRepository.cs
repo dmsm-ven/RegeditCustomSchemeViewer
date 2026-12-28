@@ -19,6 +19,16 @@ public sealed class SchemeRepository(SqliteConnectionFactory connectionFactory)
             CREATE TABLE IF NOT EXISTS HiddenSchemes (
                 Scheme TEXT PRIMARY KEY COLLATE NOCASE
             );
+            CREATE TABLE IF NOT EXISTS CachedSchemes (
+                Scheme TEXT PRIMARY KEY COLLATE NOCASE,
+                DisplayName TEXT NOT NULL,
+                Command TEXT NOT NULL,
+                ExecutablePath TEXT NULL
+            );
+            CREATE TABLE IF NOT EXISTS AppMetadata (
+                [Key] TEXT PRIMARY KEY,
+                [Value] TEXT NOT NULL
+            );
             """);
     }
 
@@ -28,6 +38,42 @@ public sealed class SchemeRepository(SqliteConnectionFactory connectionFactory)
         var rows = await connection.QueryAsync<RegisteredScheme>(
             "SELECT Scheme, DisplayName, ExecutablePath, 1 AS IsManual FROM ManualSchemes ORDER BY DisplayName;");
         return rows.ToList();
+    }
+
+    public async Task<IReadOnlyList<RegisteredScheme>> GetCachedAsync()
+    {
+        await using var connection = connectionFactory.Create();
+        var rows = await connection.QueryAsync<RegisteredScheme>(
+            "SELECT Scheme, DisplayName, Command, ExecutablePath, 0 AS IsManual FROM CachedSchemes;");
+        return rows.ToList();
+    }
+
+    public async Task<DateTimeOffset?> GetLastScanAtAsync()
+    {
+        await using var connection = connectionFactory.Create();
+        string? value = await connection.QuerySingleOrDefaultAsync<string>(
+            "SELECT [Value] FROM AppMetadata WHERE [Key] = 'LastScanAt';");
+        return DateTimeOffset.TryParse(value, out DateTimeOffset parsed) ? parsed : null;
+    }
+
+    public async Task SaveScanAsync(IReadOnlyList<RegisteredScheme> schemes, DateTimeOffset scannedAt)
+    {
+        await using var connection = connectionFactory.Create();
+        await connection.OpenAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+
+        await connection.ExecuteAsync("DELETE FROM CachedSchemes;", transaction: transaction);
+        await connection.ExecuteAsync("""
+            INSERT INTO CachedSchemes (Scheme, DisplayName, Command, ExecutablePath)
+            VALUES (@Scheme, @DisplayName, @Command, @ExecutablePath);
+            """, schemes, transaction);
+
+        await connection.ExecuteAsync("""
+            INSERT INTO AppMetadata ([Key], [Value]) VALUES ('LastScanAt', @Value)
+            ON CONFLICT([Key]) DO UPDATE SET [Value] = excluded.[Value];
+            """, new { Value = scannedAt.ToString("O") }, transaction);
+
+        await transaction.CommitAsync();
     }
 
     public async Task<HashSet<string>> GetHiddenAsync()

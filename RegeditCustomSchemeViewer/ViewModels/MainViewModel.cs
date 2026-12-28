@@ -202,7 +202,7 @@ public partial class MainViewModel(
                     string hiveName = hive == RegistryHive.CurrentUser
                         ? "HKEY_CURRENT_USER"
                         : "HKEY_LOCAL_MACHINE";
-                    registration = (hive, view, $@"Computer\{hiveName}\{relativePath}");
+                    registration = (hive, view, $@"{hiveName}\{relativePath}");
                     break;
                 }
                 catch (UnauthorizedAccessException)

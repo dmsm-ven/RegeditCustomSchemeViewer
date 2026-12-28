@@ -5,6 +5,6 @@ namespace RegeditCustomSchemeViewer.Services;
 public interface IUserInteractionService
 {
     RegisteredScheme? ShowAddSchemeDialog();
-    bool ConfirmDelete(int count);
-    void ShowMessage(string message, string title);
+    Task<bool> ConfirmDeleteAsync(int count);
+    Task ShowMessageAsync(string message, string title);
 }

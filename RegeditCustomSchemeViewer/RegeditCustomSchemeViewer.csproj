@@ -3,6 +3,8 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>RegeditCustomSchemeViewer</AssemblyName>
     <RootNamespace>RegeditCustomSchemeViewer</RootNamespace>
   </PropertyGroup>

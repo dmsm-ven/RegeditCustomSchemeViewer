@@ -2,6 +2,7 @@ using System.Windows;
 using Microsoft.Win32;
 using RegeditCustomSchemeViewer.Models;
 using RegeditCustomSchemeViewer.Views;
+using Wpf.Ui.Controls;
 
 namespace RegeditCustomSchemeViewer.Services;
 
@@ -13,17 +14,34 @@ public sealed class UserInteractionService : IUserInteractionService
         return dialog.ShowDialog() == true ? dialog.Result : null;
     }
 
-    public bool ConfirmDelete(int count)
+    public async Task<bool> ConfirmDeleteAsync(int count)
     {
-        return MessageBox.Show(
-            $"Удалить выбранные элементы из списка ({count})? Записи в реестре Windows не изменяются.",
-            "Подтверждение удаления",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Question) == MessageBoxResult.Yes;
+        var dialog = new MessageBox
+        {
+            Owner = Application.Current.MainWindow,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Title = "Подтверждение удаления",
+            Content = $"Удалить выбранные элементы из списка ({count})? Записи в реестре Windows не изменяются.",
+            PrimaryButtonText = "Удалить",
+            SecondaryButtonText = "Отмена",
+            IsCloseButtonEnabled = false
+        };
+
+        return await dialog.ShowDialogAsync() == MessageBoxResult.Primary;
     }
 
-    public void ShowMessage(string message, string title)
+    public async Task ShowMessageAsync(string message, string title)
     {
-        MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Information);
+        var dialog = new MessageBox
+        {
+            Owner = Application.Current.MainWindow,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Title = title,
+            Content = message,
+            PrimaryButtonText = "OK",
+            IsCloseButtonEnabled = false
+        };
+
+        await dialog.ShowDialogAsync();
     }
 }

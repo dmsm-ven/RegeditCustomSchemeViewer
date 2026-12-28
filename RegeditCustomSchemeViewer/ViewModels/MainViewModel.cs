@@ -21,7 +21,7 @@ public partial class MainViewModel(
     public ObservableCollection<SchemeItemViewModel> Schemes { get; } = [];
 
     [ObservableProperty]
-    private string statusText = "Нажмите «Сканировать regedit хранилище», чтобы найти URL-протоколы.";
+    private string statusText = "Нажмите «Сканировать реестр», чтобы найти URL-протоколы.";
 
     [ObservableProperty]
     private bool isBusy;
@@ -56,7 +56,7 @@ public partial class MainViewModel(
         catch (Exception ex)
         {
             StatusText = "Ошибка сканирования.";
-            interactionService.ShowMessage(ex.Message, "Ошибка");
+            await interactionService.ShowMessageAsync(ex.Message, "Ошибка");
         }
         finally
         {
@@ -73,19 +73,19 @@ public partial class MainViewModel(
 
         if (!SchemePattern.IsMatch(item.Scheme))
         {
-            interactionService.ShowMessage("Некорректное имя протокола. Допустимый формат: scheme, например myapp или web+demo.", "Проверка данных");
+            await interactionService.ShowMessageAsync("Некорректное имя протокола. Допустимый формат: scheme, например myapp или web+demo.", "Проверка данных");
             return;
         }
 
         if (string.IsNullOrWhiteSpace(item.DisplayName) || string.IsNullOrWhiteSpace(item.ExecutablePath))
         {
-            interactionService.ShowMessage("Укажи название и путь к EXE-файлу.", "Проверка данных");
+            await interactionService.ShowMessageAsync("Укажи название и путь к EXE-файлу.", "Проверка данных");
             return;
         }
 
         if (!File.Exists(item.ExecutablePath))
         {
-            interactionService.ShowMessage("Указанный EXE-файл не найден.", "Проверка данных");
+            await interactionService.ShowMessageAsync("Указанный EXE-файл не найден.", "Проверка данных");
             return;
         }
 
@@ -99,11 +99,11 @@ public partial class MainViewModel(
         SchemeItemViewModel[] selected = Schemes.Where(x => x.IsSelected).ToArray();
         if (selected.Length == 0)
         {
-            interactionService.ShowMessage("Сначала отметь элементы, которые нужно удалить.", "Удаление");
+            await interactionService.ShowMessageAsync("Сначала отметь элементы, которые нужно удалить.", "Удаление");
             return;
         }
 
-        if (!interactionService.ConfirmDelete(selected.Length))
+        if (!await interactionService.ConfirmDeleteAsync(selected.Length))
             return;
 
         foreach (SchemeItemViewModel item in selected)
@@ -125,7 +125,7 @@ public partial class MainViewModel(
     {
         if (item?.ExecutablePath is not { Length: > 0 } path)
         {
-            interactionService.ShowMessage("Путь к исполняемому файлу не определён.", "Проводник");
+            _ = interactionService.ShowMessageAsync("Путь к исполняемому файлу не определён.", "Проводник");
             return;
         }
 
@@ -142,6 +142,6 @@ public partial class MainViewModel(
         if (!string.IsNullOrWhiteSpace(directory) && Directory.Exists(directory))
             Process.Start(new ProcessStartInfo("explorer.exe", directory) { UseShellExecute = true });
         else
-            interactionService.ShowMessage("Файл и его папка не найдены.", "Проводник");
+            _ = interactionService.ShowMessageAsync("Файл и его папка не найдены.", "Проводник");
     }
 }

@@ -226,14 +226,17 @@ public partial class MainViewModel(
 
         try
         {
-            using RegistryKey regeditKey = Registry.CurrentUser.CreateSubKey(
-                @"Software\Microsoft\Windows\CurrentVersion\Applets\Regedit")
-                ?? throw new InvalidOperationException("Не удалось открыть настройки Regedit.");
-
-            regeditKey.SetValue("LastKey", registration.Value.KeyPath, RegistryValueKind.String);
-            Process.Start(new ProcessStartInfo("regedit.exe", "/m") { UseShellExecute = true });
+            System.Windows.Clipboard.SetText(registration.Value.KeyPath);
+            Process.Start(new ProcessStartInfo("regedit.exe") { UseShellExecute = true });
+            await interactionService.ShowMessageAsync(
+                $"Путь скопирован в буфер обмена:\n{registration.Value.KeyPath}",
+                "Редактор реестра");
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        catch (Exception ex) when (ex is IOException
+                                   or UnauthorizedAccessException
+                                   or System.ComponentModel.Win32Exception
+                                   or InvalidOperationException
+                                   or System.Runtime.InteropServices.ExternalException)
         {
             await interactionService.ShowMessageAsync(ex.Message, "Не удалось открыть Regedit");
         }

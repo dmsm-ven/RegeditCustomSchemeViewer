@@ -62,7 +62,7 @@ public partial class MainViewModel(
             UpdateLastScanText(lastScan);
 
             await RefreshExecutableDatesAsync();
-            StatusText = $"Загружено из SQLite: {Schemes.Count} (вручную: {manual.Count}).";
+            StatusText = $"Загружено из SQLite: {Schemes.Count}.";
         }
         catch (Exception ex)
         {
@@ -103,7 +103,7 @@ public partial class MainViewModel(
             UpdateLastScanText(DateTimeOffset.Now);
             await RefreshExecutableDatesAsync();
 
-            StatusText = $"Найдено схем: {Schemes.Count} (в реестре: {detected.Count}, вручную: {manual.Count}). Сохранено в SQLite.";
+            StatusText = $"Найдено схем: {Schemes.Count}. Список сохранён в SQLite.";
         }
         catch (Exception ex)
         {
